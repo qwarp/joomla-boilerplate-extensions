@@ -1,19 +1,7 @@
-# Resources I used
-
-- Joomla Official Docs
-  - [Namespaces | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/)
-  - [Finding Class files with PSR4 | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/finding-classes-with-psr4/)
-  - [Joomla Namespace Prefixes | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/joomla-namespace-prefixes/)
-  - [Defining your Namespace Prefix | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/defining-your-namespace/)
-  - [Class Autoloading | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/autoloading/)
-- Dionysopoulos.me
-  - [Chapter 1. Basic concepts - Joomla Extensions Development Book - Dionysopoulos.me](https://web.archive.org/web/20260611170008/https://www.dionysopoulos.me/book/concepts.html#concepts-namespaces)
-  - [How things work Joomla 4.0 onwards - Namespaces and MVC - Joomla Extensions Development Book - Dionysopoulos.me](https://web.archive.org/web/20260420005144/https://www.dionysopoulos.me/book/com-namespaces-j4.html)
-
 # Namespaces - Why
 
-- My notes are a companion guide to the officials documentation here: [Namespaces | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/)
-  - **these notes in this section should be added to this joomla documentation page.**
+My notes are a companion guide to the officials documentation here: [Namespaces | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/)
+
 - [Joomla Extensions Development Book - Dionysopoulos.me](https://web.archive.org/web/20260611170008/https://www.dionysopoulos.me/book/concepts.html#concepts-namespaces)
   - By being able to extend classes across application sides you would finally be able to get rid of duplicate code and obliterate bugs coming from that bad practice.
   - By following the [PSR-4](https://www.php-fig.org/psr/psr-4/) standard we could also have a very efficient autoloader which allows us to load any extension's classes from anywhere, without having to know where on the filesystem the class file lives and without having to use the ugly static methods of the core MVC classes (which, by the way, would NOT work predictably across extensions because of their dependence on the JPATH_COMPONENT_ADMINISTRATOR and JPATH_COMPONENT constants which cannot, of course, be redefined).
@@ -81,18 +69,7 @@ The namespace prefix:
 - The path that this prefix represents is mapped to it by composer.
 - This path mapping is used later by Joomla to load classes by declaring the prefix.
 
-------------------------------------------------------------------------------------------
-------------------------------------------------------------------------------------------
-------------------------------------------------------------------------------------------
-------------------------------------------------------------------------------------------
-------------------------------------------------------------------------------------------
-------------------------------------------------------------------------------------------
-------------------------------------------------------------------------------------------
-
-
-
-
-# How Joomla autoloads core, extension and individual classes  (Class Autoloading)
+# Class Autoloading - How Joomla autoloads Core, Extension and Individual Classes
 
 My notes are a companion guide to the officials documentation here: [Class Autoloading | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/autoloading/)
 
@@ -228,3 +205,15 @@ Example: `Mycompany\Plugin\Content\Example\Extension\Example`
 - The three files are never merged on disk. They are combined in memory, in one `ClassLoader`, at runtime (see Part 3). `JLoader` runs alongside it as separate autoloaders in PHP's queue (see Part 4).
 - `JLoader` has no file like these three. Its registrations are made in code at runtime (`JLoader::register()`, `registerNamespace()`, `registerAlias()`), so none of them are cached on disk.
 - The two `autoload_psr4.php` files have the same name but different owners. Composer writes the one in `libraries/vendor/composer`, and Joomla writes the one in `administrator/cache`.
+
+# Resources I used
+
+- Joomla Official Docs
+  - [Namespaces | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/)
+  - [Finding Class files with PSR4 | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/finding-classes-with-psr4/)
+  - [Joomla Namespace Prefixes | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/joomla-namespace-prefixes/)
+  - [Defining your Namespace Prefix | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/defining-your-namespace/)
+  - [Class Autoloading | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/autoloading/)
+- Dionysopoulos.me
+  - [Chapter 1. Basic concepts - Joomla Extensions Development Book - Dionysopoulos.me](https://web.archive.org/web/20260611170008/https://www.dionysopoulos.me/book/concepts.html#concepts-namespaces)
+  - [How things work Joomla 4.0 onwards - Namespaces and MVC - Joomla Extensions Development Book - Dionysopoulos.me](https://web.archive.org/web/20260420005144/https://www.dionysopoulos.me/book/com-namespaces-j4.html)
