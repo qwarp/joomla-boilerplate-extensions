@@ -8,7 +8,7 @@ My notes are a companion guide to the officials documentation here: [Namespaces 
 - [Duplicate class names - Joomla Namespace Prefixes | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/joomla-namespace-prefixes/#duplicate-class-names)
   - Before namespacing was introduced Joomla had a lot of duplicate classnames, eg. for com_example the MVC model code would be in the class ExampleModelExample for both site and administrator, with both classes in the global namespace. This presented an obstacle to sharing code - you couldn't just have your site model class inheriting from your admin model class, for instance.
   - With Joomla namespacing, the FQNs of the site and administrator model are different, as they're in different namespaces. This makes it very easy to share code between them - you just have to let one model class inherit from the other.
-- [Joomla4 Namespacing and Dependency Injection | YouTube - Robbie Jackson](https://www.youtube.com/watch?v=4YaILZGnjv4)
+- [Joomla 4 Namespacing | YouTube - Robbie Jackson](https://www.youtube.com/watch?v=4YaILZGnjv4)
   - You just need to know the fully qualified class name
   - Easier to find Joomla classes
   - Avoids clashing with Joomla class names
@@ -221,7 +221,7 @@ Example: `Mycompany\Plugin\Content\Example\Extension\Example`
   - [Defining your Namespace Prefix | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/defining-your-namespace/)
   - [Class Autoloading | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/namespaces/autoloading/)
   - [Namespacing - J3.x:Developing an MVC Component/Upgrading to Joomla4](https://docs.joomla.org/J3.x:Developing_an_MVC_Component/Upgrading_to_Joomla4#Namespacing)
-  - [Joomla4 Namespacing and Dependency Injection - YouTube | Robbie Jackson](https://www.youtube.com/watch?v=4YaILZGnjv4)
+  - [Joomla 4 Namespacing - YouTube | Robbie Jackson](https://www.youtube.com/watch?v=4YaILZGnjv4)
 - Dionysopoulos.me
   - [Chapter 1. Basic concepts - Joomla Extensions Development Book - Dionysopoulos.me](https://web.archive.org/web/20260611170008/https://www.dionysopoulos.me/book/concepts.html#concepts-namespaces)
   - [How things work Joomla 4.0 onwards - Namespaces and MVC - Joomla Extensions Development Book - Dionysopoulos.me](https://web.archive.org/web/20260420005144/https://www.dionysopoulos.me/book/com-namespaces-j4.html)
