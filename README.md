@@ -28,3 +28,13 @@ Jooma 6 Native boilerplate extensions
   - [100+ Endpoints Joomla Web Services Collection For Postman - GitHub | alexandreelise](https://github.com/alexandreelise/j4x-api-collection)
     - An attempt to help the Joomla! 4.x, 5.x, 6.x and beyond, early adopters, mainly focused for developers.
     - It's an unofficial postman collection of the official since Joomla4 Beta API until now
+  - [Using the Joomla Web Services API - Peter Martin](https://petermartin.nl/en/focus-on/joomla/web-services-api)
+- **Testing Software**
+  - [JED Checker, by Joomla Official Extensions - Joomla Extension Directory](https://extensions.joomla.org/extension/jedchecker/) - Joomla extension to check components, modules, or plugins for possible problems for submission to the JED.
+- **Discussions**
+  - [Extension Installer - Allow per version executing of custom code before and after each versions SQL queries](https://github.com/joomla/joomla-cms/discussions/48928)
+- **Misc**
+  - [Joomla Roadmap: Release Dates, Support and End of Life.](https://thepixel.dev/joomla-roadmap)
+    - Not official, but useful.
+  - [Joomla 7: Road so far - Joomlaboratory](https://www.joomlaboratory.com/news/joomla-7-road-so-far)
+    - Joomla 7.0 targets October 2027. See the release timeline, the 6.4 bridge upgrade path and the breaking changes already documented for extension developers.

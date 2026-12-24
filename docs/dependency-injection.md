@@ -1,6 +1,6 @@
 # Dependency Injection
 
-In this article I will go through dependency injection and how this works in Joomla and why this technology was introducted.
+In this article I will go through dependency injection, how this works in Joomla and why this technology was introducted.
 
 ## Dependency Injection Overview
 
@@ -38,75 +38,187 @@ Now that we've adopted dependency injection, we have another problem.
 
 So, write cleaner and more modular code, use dependency injection.
 
-------------------------------------------------------
-------------------------------------------------------
-------------------------------------------------------
+---
+---
+---
 
-## Joomla's DCI Implementation
+## Joomla's DI Implementation
 
 We now understand the technology, so this understanding needs to be paired with Joomla.
 
-## Why
+### Why is Joomla using DI
 
 So why did joomla move to using *dependency injection* and therefore implement a *dependency injection container*?
 
+#### First of all lets just consider where we came from
 
+Joomla has moved away from the Singleton pattern (e.g. `$db = Factory::getDbo();`) towards dependency injection (DI).
 
-## What does this mean
+Joomla is moving away from the Singleton model due to its limitations and the need for more flexible and efficient architecture. The Singleton model, which ensures a class only has one instance and provides a global point of access to it, has been criticized for being tightly coupled and difficult to maintain. Developers have found that using a Singleton model can lead to issues such as tightly coupled code and maintenance challenges.
+Instead of relying on the Singleton model, Joomla is moving towards more modern design patterns and practices that promote better decoupling and testability. This shift is part of Joomla's ongoing efforts to improve its architecture and provide better support for its community. Developers are encouraged to explore alternative design patterns and practices to achieve the desired balance between performance and maintainability.
+Joomla!
 
-in joomla 7, non-noative extesnio will not work as the DCI method is mandartory
+- DI isn't replacing MVC, it replaces the old singletons and static calls, and Joomla 7 still uses MVC.
+- MVC stays in place. A component's MVCFactory creates its models, views and controllers, and hands models their database connection.
 
+#### Why does joomla use DCI now?
 
+I want to give the simple reason here why joomla now uses DCI, the benefits. I have ataced sources where possible.
 
-## services/provider.php - the Joomla DCI entry point
-
-
-protect and share are alialses  for a specifc set() command
-
-currenly objects are stired, but in php 8.4 a n ew lazy option is avaialbe where a ghost value can be set eg lazyObject, so this is a future thing for J6 becasue you can install J6 wiht php
-
-Tehre are different types of injections dependencies: Constructor, Method ...
-
-services/provider.php is the entry point of the extension and  where the DCI is instanciated for the purposes of eexecuting/building the jooomla extension
-
-
-
-
-# Why does joomla use DCI now?
-
-> I want to give the simple reason here why joomla now uses DCI, the benefits.
-
-- Dependency Injection was introduced in Joomla 4 to try to enable better testing of the Joomla code.
-- We need to be able to test classes and components in an easier fashion. Dependency injection allows significantly easier injection of Mock classes hopefully allowing us to reduce the amount of bugs.
-- [J4.x:Dependency Injection in Joomla 4 - Joomla! Documentation](https://docs.joomla.org/J4.x:Dependency_Injection_in_Joomla_4/en)
+- Allows for dependencies to be modular when they implemented via an Interface.
+- 2x [Dependency Injection | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/dependency-injection/)
+  - Dependency Injection was introduced in Joomla 4 to try to enable better testing of the Joomla code.
+- 2x [Module Development Tutorial - Step 8 Dependency Injection | Joomla! Programmers Documentation](https://manual.joomla.org/docs/building-extensions/modules/module-development-tutorial/step8-dependency-injection/)
+  - This approach makes it easy to mock these classes for unit testing - you just have to supply a test service provider file which points to the mocked classes.
+  - It also provides a flexibility point for customising Joomla on your own site: Joomla triggers an event after the entries have been loaded into the DIC, but before they have been taken out. So you can capture that event in a plugin, replace the extension's DIC entries with your own, and in this way modify the Joomla extension's functionality.
+- 2x  [J4.x:Dependency Injection in Joomla 4 - Joomla! Documentation](https://docs.joomla.org/J4.x:Dependency_Injection_in_Joomla_4/en)
   - Joomla 4 introduces the practice of Dependency Injection Containers (DIC's) into Joomla. This article aims to explain why we are introducing them and how to use them in Joomla.
   - DIC's have been around in the PHP ecosystem for a long time now to support the goals of dependency injection. For example Symfony [introduced the concept in 2009](http://fabien.potencier.org/do-you-need-a-dependency-injection-container.html).
   - There's a variety of reasons why now is the right time to introduce these into Joomla 4:
     1. **Testing** - one of the themes of Joomla 3 has been buggy releases. We need to be able to test classes and components in an easier fashion. Dependency injection allows significantly easier injection of Mock classes hopefully allowing us to reduce the amount of bugs.
     2. **Reduce the amount of magic in Joomla** - Joomla has a large number of magic files you need to guess the names of. This increases the amount of time people new to Joomla have to take researching these conventions. Exposing a concrete class in extensions allows us to easily test extensions compatibility with other extensions (for example categories and associations).
   - The global container - The Global Dependency injection is very loosely a replacement for the `JFactory` class. However it shouldn't be mistaken for a direct replacement.
-- [Do you need a Dependency Injection Container? | Articles - Fabien Potencier](https://fabien.potencier.org/do-you-need-a-dependency-injection-container.html)
-  - Most of the time, you don’t need a Dependency Injection Container to benefit from Dependency Injection.
-  - But when you need to manage a lot of different objects with a lot of dependencies, a Dependency Injection Container can be really helpful (think of a framework for instance).
+- 2x [Dependency Injection: What and Why? - Joomla Community Magazine](https://magazine.joomla.org/issues/2025/december-2025/dependency-injection-what-and-why)
+  - f you use Joomla, you may have heard the term “dependency injection”. But what is it and why is it important? I’ll explain it as clearly as possible, to make it understandable for non-coders too.
+  - It is the same with software. The ideal is that when you change one part somewhere, it will not affect everything all over the place. We try to limit the effects of changes as much as possible to a well defined area. In other words: we try to reduce coupling.
 - [Joomla Dependency Injection Container & Service Providers | cosmiclearn.com](https://www.cosmiclearn.com/joomla/dependency-injection.php)
   - Modern software engineering relies on Inversion of `Control (IoC)` and `Dependency Injection (DI)` to build testable, decoupled, and modular applications.
   - Modern Joomla replaces legacy global singletons (`JFactory::getDbo()`, `JFactory::getApplication()`) with an enterprise `Dependency Injection Container` (`Joomla\DI\Container`) and modular Service Providers.
   - This architectural guide explores service registration, dependency injection, and extension bootstrap architecture.
-- [Dependency Injection Container / Service Locator - Joomla Extensions Development - Dionysopoulos.me](https://web.archive.org/web/20260513190524/https://www.dionysopoulos.me/book/concepts-container.html) - This article is explaining some of the reasons for using a DIC
+- [Dependency Injection Container / Service Locator - Joomla Extensions Development - Dionysopoulos.me](https://web.archive.org/web/20260513190524/https://www.dionysopoulos.me/book/concepts-container.html)
+  - This article is explaining some of the reasons for using a DIC but very early on the process.
+- [Do you need a Dependency Injection Container? | Articles - Fabien Potencier](https://fabien.potencier.org/do-you-need-a-dependency-injection-container.html)
+  - Most of the time, you don’t need a Dependency Injection Container to benefit from Dependency Injection.
+  - But when you need to manage a lot of different objects with a lot of dependencies, a Dependency Injection Container can be really helpful (think of a framework for instance).
+
+### Changes in Joomla 6 to 7
+
+> In Joomla 7, non-native extensions will not work as the DCI method becomes mandatory.
+
+The `Factory` calls in Joomla are changing and these can be seen in relevant DocBlocks here: [`libraries/src/Factory.php`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Factory.php)
+
+The usual example is `Factory::getDbo()`:
+
+```php
+/**
+ * Global database object
+ *
+ * @var         DatabaseDriver
+ * @since       1.7.0
+ *
+ * @deprecated  4.3 will be removed in 7.0
+ *              Use the database service in the DI container
+ *              Example:
+ *              Factory::getContainer()->get(DatabaseInterface::class);
+ */
+public static $database = null;
+```
+
+This means:
+
+```php
+// Old (deprecated in 4.3, will be removed in 7.0)
+$db = Factory::getDbo();
+
+// New (get it from the DI container)
+$db = Factory::getContainer()->get(DatabaseInterface::class);
+```
+
+### From install to execution: the extension boot process
+
+- **When you install your extension**
+  - Joomla becomes aware of your extension and its corresponding folder
+  - The extension's namepace prefix is registered/cached in `administrator/cache/autoload_psr4.php`
+- **When the extension is requested (i.e. runtime)**
+  - *Request*
+    1. A request names the extension (e.g. `index.php?option=com_foo`). Joomla then calls `$app->bootComponent('com_foo')`.
+  - *Registration*
+    1. Joomla loads the *service provider* `<your-extensions-folder>/services/provider.php`, which it expects to be there.
+    2. The extension's main class file is declared with a use statement
+    3. An anonymous PHP class is returned, which registers your extension into Joomla's DCI with it's specified dependencies. (e.g. Dependencies are Injected)
+  - *Execution*
+    1. Joomla asks the container (DCI) for the extension's main class with `$container->get(ComponentInterface::class)`. The factory closure in `provider.php` builds it and injects its dependencies (`MVCFactory`, `DispatcherFactory` etc.).
+    2. If the class implements `BootableExtensionInterface`, Joomla calls its `boot($container)` method.
+    3. The extension object is cached, so later requests in the same page load get the same instance.
+    4. For a component, `getDispatcher($app)->dispatch()` runs next. That leads to Controller → Model/View, which are built through the `MVCFactory`.
+    5. When a namespaced class is used for the first time, the PSR-4 autoloader resolves it to a file path:
+        - The namespace prefix is stripped
+        - The `src` folder path is prepended
+        - `.php` is added on the end
+
+> **Note:** Plugins and modules work the same way but enter through `bootPlugin()` (via `PluginHelper::importPlugin()`) and `bootModule()`.
 
 
-## Using the DIC
 
+
+
+
+
+
+
+
+
+
+
+
+### Using the DIC
+
+- currenly objects are stired, but in php 8.4 a n ew lazy option is avaialbe where a ghost value can be set eg lazyObject, so this is a future thing for J6 becasue you can install J6 wiht php
+- protect and share are alialses  for a specifc set() command
 - set,get,share,protected - checks
 - how do i access a container on my component
+- Factory::getContainer()
+
 - **Misc**
-  - [How to get DI Container of my extension in a controller? - Joomla Stack Exchange](https://joomla.stackexchange.com/questions/33871/how-to-get-di-container-of-my-extension-in-a-controller) - I am migrating to Joomla 4/5 and have a question after reading the documentation. Is it possible to access the dependencies that I registered in my `provider.php` file from a controller?
+  - [How to get DI Container of my extension in a controller? - Joomla Stack Exchange](https://joomla.stackexchange.com/questions/33871/how-to-get-di-container-of-my-extension-in-a-controller)
+    - Is it possible to access the dependencies that I registered in my `provider.php` file from a controller?
+    - If I understand your question correctly you are trying to access your com_mycomponent from the controller of another component.
+
+- **Methods**
+  - `set()`
+    - Set a resource to the container. If the value is null the resource is removed.
+    - This registers the recipes.
+    - This defines the instance type (*shared* or *non-shared*) via a parameter. The default is to be *non-shared*
+  - `protect()`
+    - Shortcut method for creating protected keys.
+    - Calls `set()` with `$protected` set to `true`.
+  - `share()`
+    - Shortcut method for creating shared keys.
+    - Calls `set()` with `$shared` set to `true`.
+  - `lazy()`
+    - Create a lazy proxy factory for given class.
+    - A lazy object is an object whose initialization is deferred until its state is observed or modified.
+    - Returning a *shared* or *non-shared* instance is not handled by this, but still by `set()`.
+  - `get()`
+    - This retrieves an object, built by the specified recipe.
 
 
-------------------------------------------------------
-------------------------------------------------------
-------------------------------------------------------
+- **Joomla Framework DI Package**
+  - The Joomla! **Dependency Injection** package provides a powerful [PSR-11](http://www.php-fig.org/psr/psr-11/) compatible Inversion of Control (IoC) Container for your application.
+  - [Joomla Framework DI Package | GitHub](https://github.com/joomla-framework/di)
+  - [DI Package Documentation | Framework Documentation](https://framework.joomla.org/docs/4.x/di/overview) - Code examples are not highlighted correctly, so does not read easily.
+  - [DI Package Documentation | GitHub](https://framework.joomla.org/docs/4.x/di/overview) - Code examples are normal.
+  - [\Joomla\DI - Joomla! Framework 4.x API](https://api.joomla.org/framework-4/namespaces/joomla-di.html) - Classes, Methods and Properties shown in a human readable format with DocBlock informartion also displayed.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---
+---
+---
 
 ## Resources
 
@@ -115,39 +227,35 @@ services/provider.php is the entry point of the extension and  where the DCI is 
 - **General**
   - [Dependency Injection - YouTube | Anthony Ferrara](https://www.youtube.com/watch?v=IKD2-MAkXyQ)
     - This week, we're going to talk about the topic of Dependency Injection in Object oriented code (specifically PHP). You don't need a fancy container to do it, it's actually quite simple to do manually!
-  - [Dependency Injection in Joomla: The DI Container Explained - Peter Martin](https://petermartin.nl/en/focus-on/joomla/joomla-dependency-injection)
-    - How Joomla's dependency injection container works: service providers, child containers, real core examples, testing benefits, and migrating from Factory.
-    - A well written tutorial that seems to explain every aspect cleanly.
   - [Dependency Injection & DI Containers - Full PHP 8 Tutorial - YouTube | Program With Gio](https://www.youtube.com/watch?v=igx3bIl1T_c)
     - In this video, we cover dependency injection in more detail. You will learn what problems dependency injection solves, what are dependency injection containers & so on.
   - [Dependency Injection Container With & Without Reflection API Autowiring - Full PHP 8 Tutorial - YouTube | Program With Gio](https://www.youtube.com/watch?v=78Vpg97rQwE)
     - In this video, we implement a basic PSR-11 DI container. You will learn how DI containers work behind the scenes, what is autowiring & how to implement reflection API based autowiring.
+  - [What is Dependency Injection? | Articles - Fabien Potencier](https://fabien.potencier.org/what-is-dependency-injection.html)
+    - This article is part of a series on Dependency Injection in general and on a lightweight implementation of a Container in PHP in particular:
+- **Joomla Based**
+  - [Dependency Injection in Joomla: The DI Container Explained - Peter Martin](https://petermartin.nl/en/focus-on/joomla/joomla-dependency-injection)
+    - How Joomla's dependency injection container works: service providers, child containers, real core examples, testing benefits, and migrating from Factory.
+    - A well written tutorial that seems to explain every aspect cleanly.
   - [Dependency Injection: What and Why? - Joomla Community Magazine](https://magazine.joomla.org/issues/2025/december-2025/dependency-injection-what-and-why)
     - If you use Joomla, you may have heard the term “dependency injection”. But what is it and why is it important? I’ll explain it as clearly as possible, to make it understandable for non-coders too.
-  - [Dependency Injection | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/dependency-injection/) - Covers the concepts of this technology over many pages.
-  - [The Dependency Injection Container | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/dependency-injection/DIC/) - The Joomla Dependency Injection Container, DIC for short, is basically a repository of key-value pairs where...
-  - [Module Development Tutorial - Step 8 Dependency Injection | Joomla! Programmers Documentation](https://manual.joomla.org/docs/building-extensions/modules/module-development-tutorial/step8-dependency-injection/) - In this step we describe the Joomla principles of Extension and Dispatcher classes, and Dependency Injection, and explain the services/provider.php file.
+    - Sections: Modularity, Interface, Instantiation, A tightly coupled "IKEAA" car, Dependency Injection, More decoupling using interfaces, Constructor and Setter Injection, Dependency Injection Container, Misuse of the DI-container, Service provider, MVCFactory, Key takeaways.
+  - [Dependency Injection | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/dependency-injection/)
+    - Covers the concepts of this technology over many pages.
+  - [The Dependency Injection Container | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/dependency-injection/DIC/)
+    - The Joomla Dependency Injection Container, DIC for short, is basically a repository of key-value pairs where...
+  - [Module Development Tutorial - Step 8 Dependency Injection | Joomla! Programmers Documentation](https://manual.joomla.org/docs/building-extensions/modules/module-development-tutorial/step8-dependency-injection/)
+    - In this step we describe the Joomla principles of Extension and Dispatcher classes, and Dependency Injection, and explain the services/provider.php file.
   - [J4.x:Dependency Injection in Joomla 4 - Joomla! Documentation](https://docs.joomla.org/J4.x:Dependency_Injection_in_Joomla_4/en)
     - Joomla 4 introduces the practice of Dependency Injection Containers (DIC's) into Joomla. This article aims to explain why we are introducing them and how to use them in Joomla.
     - This article also covers the basic concepts.
-  - [What is Dependency Injection? | Articles - Fabien Potencier](https://fabien.potencier.org/what-is-dependency-injection.html) - This article is part of a series on Dependency Injection in general and on a lightweight implementation of a Container in PHP in particular:
-- **Robbie Jackson**
   - [Joomla 4 Dependency Injection - YouTube | Robbie Jackson](https://www.youtube.com/watch?v=Y2oe73C1Q54)
     - 4th video looking at Joomla 4 concepts relating to upgrading components from Joomla 3.
   - [Joomla 4 services/provider.php - YouTube | Robbie Jackson](https://www.youtube.com/watch?v=n2fdf2szI_A)
     - Explanation of what the services/provider.php file is, walking through what happens when it's run.
-- **Joomla Specific**
   - [Service Provider - Joomla Extensions Development - Dionysopoulos.me](https://web.archive.org/web/20260718022204/https://www.dionysopoulos.me/book/plg-services.html)
     - As discussed in a previous section, the service provider file is mandatory for Joomla 4 native plugins, lives in the plugin's `services` folder and always named `provider.php`.
     - This gives a basic example and explains it.
-- **PHP Standard**
-  - [PSR-11: Container interface - PHP-FIG](https://www.php-fig.org/psr/psr-11/)
-- **Joomla Framework DI Package**
-  - The Joomla! **Dependency Injection** package provides a powerful [PSR-11](http://www.php-fig.org/psr/psr-11/) compatible Inversion of Control (IoC) Container for your application.
-  - [Joomla Framework DI Package | GitHub](https://github.com/joomla-framework/di)
-  - [DI Package Documentation | Framework Documentation](https://framework.joomla.org/docs/4.x/di/overview) - Code examples are not highlighted correctly, so does not read easily.
-  - [DI Package Documentation | GitHub](https://framework.joomla.org/docs/4.x/di/overview) - Code examples are normal.
-  - [\Joomla\DI - Joomla! Framework 4.x API](https://api.joomla.org/framework-4/namespaces/joomla-di.html) - Classes, Methods and Properties shown in a human readable format with DocBlock informartion also displayed.
 
 ### Glossary
 
@@ -167,8 +275,6 @@ services/provider.php is the entry point of the extension and  where the DCI is 
   - There is some confusion created by people that think that 'Inversion of Control' is a synonym for 'Inversion of Control Container'. As stated, Inversion of control is a broader principle.
   - Often people think that it is all about "injection", and broadcast that this is the primary purpose of IoC containers. In fact, "injection" is a consequence, a means to decouple, not the primary purpose.
   - This is taken from [Windsor documentation](http://docs.castleproject.org/Windsor.MainPage.ashx)
-- **Service locator pattern**
-  - [Service locator pattern | Wikipedia](https://en.wikipedia.org/wiki/Service_locator_pattern)
 - **Lazy Objects**
   - Joomla has the code to use these, but it is not mandatory yet becasue Joomla 6 supports PHP `8.3.0` --> `8.4.0`.
     - <https://github.com/joomla-framework/di/blob/850018be7c70e29317c5e2df9d907a57d8b5db30/src/Container.php#L639-L657>
@@ -177,3 +283,8 @@ services/provider.php is the entry point of the extension and  where the DCI is 
     - Lazy objects were introduced in PHP 8.4.
   - [Lazy Objects - The Dependency Injection Container | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/dependency-injection/DIC/#lazy-objects)
     - Since version 8.4 PHP supports the concept of [lazy objects](https://www.php.net/manual/en/language.oop5.lazy-objects.php), and you can store entries in the DIC to create lazy objects.
+- **PHP-11 Standard**
+  - [PSR-11: Container interface - PHP-FIG](https://www.php-fig.org/psr/psr-11/)
+- **Singleton**
+  - [Why the Poor Old Singleton was Banned - Joomla Community Magazine™](https://magazine.joomla.org/issues/2014/july-2014/why-the-poor-old-singleton-was-banned)
+- **Setter**
