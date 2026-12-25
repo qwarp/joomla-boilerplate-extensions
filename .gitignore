@@ -1,0 +1,4 @@
+/.vscode/
+/localonly/
+/vendor/
+/.php_cs.cache
