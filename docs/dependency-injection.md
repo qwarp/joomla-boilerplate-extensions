@@ -38,6 +38,14 @@ Now that we've adopted dependency injection, we have another problem.
 
 So, write cleaner and more modular code, use dependency injection.
 
+### Another description (not quite sure where to put this, or if I sould keep it)
+
+**Dependency injection (DI)** means a class receives the objects it needs from outside, usually through its constructor, instead of creating them itself.
+
+For example, a Joomla class that needs the database takes `DatabaseInterface $db` as a constructor parameter rather than calling `Factory::getDbo()` in its methods. The class depends on an interface, its dependencies are visible in its signature, and you can pass in a mock for testing.
+
+A **dependency injection container (DIC)** is an object that stores instructions for building other objects and supplies them on request. Without one, you must construct every dependency by hand, in the right order, wherever a class is used. If a constructor changes, you must update each of those places. A container puts that construction code in one place, resolves nested dependencies, creates objects only when needed, and can share one instance (such as a database connection) across the application. It also lets you swap an implementation by changing one registration. In Joomla 6, extensions register their services with the container in `services/provider.php`. Fetch from the container there, not inside your classes, because calling it throughout your code hides dependencies again (the service locator anti-pattern).
+
 ---
 ---
 ---
@@ -66,6 +74,7 @@ Joomla!
 I want to give the simple reason here why joomla now uses DCI, the benefits. I have ataced sources where possible.
 
 - Allows for dependencies to be modular when they implemented via an Interface.
+  - The Joomla! Dependency Injection package implements the [PSR-11 ContainerInterface for Dependency Injection Containers](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-11-container.md) to achieve interoperability.
 - 2x [Dependency Injection | Joomla! Programmers Documentation](https://manual.joomla.org/docs/general-concepts/dependency-injection/)
   - Dependency Injection was introduced in Joomla 4 to try to enable better testing of the Joomla code.
 - 2x [Module Development Tutorial - Step 8 Dependency Injection | Joomla! Programmers Documentation](https://manual.joomla.org/docs/building-extensions/modules/module-development-tutorial/step8-dependency-injection/)
@@ -148,31 +157,111 @@ $db = Factory::getContainer()->get(DatabaseInterface::class);
 
 > **Note:** Plugins and modules work the same way but enter through `bootPlugin()` (via `PluginHelper::importPlugin()`) and `bootModule()`.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 ### Using the DIC
 
-- currenly objects are stired, but in php 8.4 a n ew lazy option is avaialbe where a ghost value can be set eg lazyObject, so this is a future thing for J6 becasue you can install J6 wiht php
-- protect and share are alialses  for a specifc set() command
-- set,get,share,protected - checks
-- how do i access a container on my component
-- Factory::getContainer()
+- **Choosing shared or new**
+  - You normally choose at registration:
 
-- **Misc**
+    ```php
+    $container->share(Foo::class, fn($c) => new Foo()); // same object each time
+    $container->set(Foo::class, fn($c) => new Foo());   // new object each time
+    ```
+
+  - `set()` has `$shared = false` as its default, and `share()` is the shortcut for turning it on.
+  - When fetching, you can ask for a new instance:
+
+    ```php
+    $foo = $container->getNewInstance(Foo::class);
+    ```
+
+  - There is no opposite method to request a shared copy of a non-shared service. Fetch it once and keep the variable.
+  - **Two catches with `getNewInstance()`:**†
+    1. **Shared and protected:** it has no effect, and you get the existing object back. Many core services are registered this way.
+    2. **Shared but not protected:** the new object replaces the stored one, so later `get()` calls return the new one. Code that already holds the old object keeps it.
+- **If you need many separate objects**
+  - Get a shared factory from the container and let it create them:
+
+    ```php
+    use Joomla\CMS\User\UserFactoryInterface;
+
+    $user = $container->get(UserFactoryInterface::class)->loadUserById(42);
+    ```
+
+  - This is the usual Joomla pattern, and it avoids both catches.
+- **Is it shared or new?**
+  - Ask the container:
+
+    ```php
+    use Joomla\CMS\Factory;
+    use Joomla\Database\DatabaseInterface;
+
+    $container = Factory::getContainer();
+
+    var_dump($container->isShared(DatabaseInterface::class)); // true = same object each time
+    ```
+
+  - Or compare two results with `===`, which is only true for the same object:
+
+    ```php
+    $a = $container->get(DatabaseInterface::class);
+    $b = $container->get(DatabaseInterface::class);
+
+    var_dump($a === $b);
+    ```
+
+    - Don't use `==`, because it can be true for two separate objects with equal properties.
+  - Or can confirm the clone behaviour with this test:
+
+    ```php
+    $container = new \Joomla\DI\Container();
+    $object    = new stdClass();
+
+    $container->set('plain', $object);
+    $container->share('shared', $object);
+
+    var_dump($container->get('plain') === $object);  // expect false (a clone)
+    var_dump($container->get('shared') === $object); // expect true (the original)
+    ```
+
+    - `plain` and `shared` are just made up key names for this test. There are not a Joomla term or keyword.
+    - The keys can be any string, as long as you use the same one in `get()`:
+- **Access Joomla's Global DI Container directly from within your extension**
+  - [getContainer - Joomla! CMS 6.2.x - \Joomla\CMS\Factory](https://api.joomla.org/cms-6/classes/Joomla-CMS-Factory.html#method_getContainer)
+    - The function's DocBlock information from the API documentation.
+    - Get a container object
+    - Returns the global service container object, only creating it if it doesn't already exist.
+    - This method is only suggested for use in code whose responsibility is to create new services and needs to be able to resolve the dependencies, and should therefore only be used when the container is not accessible by other means. Valid uses of this method include:
+      - A static `getInstance()` method calling a factory service from the container, see `Joomla\CMS\Toolbar\Toolbar::getInstance()` as an example
+      - An application front controller loading and executing the Joomla application class, see the `cli/joomla.php` file as an example
+      - Retrieving optional constructor dependencies when not injected into a class during a transitional period to retain backward compatibility, in this case a deprecation notice should also be emitted to notify developers of changes needed in their code
+    - This method is not suggested for use as a one-for-one replacement of static calls, such as replacing calls to `Factory::getDbo()` with calls to `Factory::getContainer()->get(DatabaseInterface::class)`, code should be refactored to support dependency injection instead of making this change.
   - [How to get DI Container of my extension in a controller? - Joomla Stack Exchange](https://joomla.stackexchange.com/questions/33871/how-to-get-di-container-of-my-extension-in-a-controller)
     - Is it possible to access the dependencies that I registered in my `provider.php` file from a controller?
     - If I understand your question correctly you are trying to access your com_mycomponent from the controller of another component.
+  - An example piece of code to get the global container in a static function.
+
+    ```php
+    use Joomla\CMS\Factory;
+    use Joomla\Database\DatabaseInterface;
+
+    class MyHelper
+    {
+        public static function doSomething(): void
+        {
+
+            // Option 1: store the container in a variable, then get the database from it
+            $container = Factory::getContainer();
+            $db = $container->get(DatabaseInterface::class);
+
+            // Option 2: chained, same result in one line
+            //$db = Factory::getContainer()->get(DatabaseInterface::class);
+
+            // your query here
+        }
+    }
+    ```
+
+### FAQ
 
 - **Methods**
   - `set()`
@@ -189,32 +278,131 @@ $db = Factory::getContainer()->get(DatabaseInterface::class);
     - Create a lazy proxy factory for given class.
     - A lazy object is an object whose initialization is deferred until its state is observed or modified.
     - Returning a *shared* or *non-shared* instance is not handled by this, but still by `set()`.
+    - Currently this is only available in `PHP 8.4+`
   - `get()`
-    - This retrieves an object, built by the specified recipe.
-
-
+    - This retrieves an object, built by it's specified recipe.
+- **Joomla CMS related**
+  - [getContainer - Joomla! CMS 6.2.x - \Joomla\CMS\Factory](https://api.joomla.org/cms-6/classes/Joomla-CMS-Factory.html#method_getContainer)
+    - The function's DocBlock information from the API documentation.
+    - Get a container object
+    - Returns the global service container object, only creating it if it doesn't already exist.
 - **Joomla Framework DI Package**
   - The Joomla! **Dependency Injection** package provides a powerful [PSR-11](http://www.php-fig.org/psr/psr-11/) compatible Inversion of Control (IoC) Container for your application.
   - [Joomla Framework DI Package | GitHub](https://github.com/joomla-framework/di)
   - [DI Package Documentation | Framework Documentation](https://framework.joomla.org/docs/4.x/di/overview) - Code examples are not highlighted correctly, so does not read easily.
-  - [DI Package Documentation | GitHub](https://framework.joomla.org/docs/4.x/di/overview) - Code examples are normal.
-  - [\Joomla\DI - Joomla! Framework 4.x API](https://api.joomla.org/framework-4/namespaces/joomla-di.html) - Classes, Methods and Properties shown in a human readable format with DocBlock informartion also displayed.
+  - [DI Package Documentation | GitHub](https://github.com/joomla-framework/di/blob/4.x-dev/docs/overview.md) - Code examples are normal.
+  - [\Joomla\DI - Joomla! Framework 4.x API](https://api.joomla.org/framework-4/namespaces/joomla-di.html) - Classes, Methods and Properties shown in a human readable format with DocBlock information also displayed.
+- **When I use `get()` from Joomla's DIC, what is actually returned, an object or text?**
+  - Almost always an object. `get()` returns whatever the entry registered under that key provides, so text is possible but unusual. Whether you get the same object each time is decided when the service is registered, not when you call `get()`.
+  - What `get()` returns
+    - **Function registered:** the function is executed, and you receive its result, not the function itself.
+    - **Object registered directly:** you get that same object if it is shared, or a clone of it if it is not.
+    - **Other value registered:** you get that value. The return type is documented as `mixed`, so strings or arrays are possible.
+    - **Nothing registered:** a `KeyNotFoundException` is thrown.
+  - PHP objects are passed around by handle. With a shared service, everyone who calls `get()` receives the same object, so a change made in one place shows up everywhere.
 
+---
+---
+---
 
+## How the Joomla 6 DI container loads
 
+I don't know if this is useful
 
+### Phase 1: the global container is built
 
+- `includes/app.php:29`
+  - Requires `includes/framework.php`.
+  - Then loads the QWInstallerTab patch, `class_overrides.php` (line 31).
+- `includes/app.php:38`
+  - Runs `$container = \Joomla\CMS\Factory::getContainer();`
+- `libraries/src/Factory.php:238` – `getContainer()`
+  - It is lazy. If `self::$container` is empty, it calls `createContainer()`.
+  - It then returns the same cached instance every time.
+- `libraries/src/Factory.php:603` – `createContainer()`
+  - Runs `new \Joomla\DI\Container()`.
+  - Calls `->registerServiceProvider()` once per core provider, in this order:
+    - Application
+    - Authentication
+    - CacheController
+    - CaptchaRegistry
+    - Config
+    - Console
+    - EditorsRegistry
+    - Database
+    - Dispatcher
+    - Document
+    - Form
+    - Input
+    - Logger
+    - Language
+    - Mailer
+    - Menu
+    - Pathway
+    - HTMLRegistry
+    - Session
+    - Toolbar
+    - WebAssetRegistry
+    - Router
+    - User
+  - The providers are in `libraries/src/Service/Provider/`.
+- `libraries/vendor/joomla/di/src/ServiceProviderInterface.php`
+  - Every provider implements it.
+  - It has one method, `register(Container $container)`.
+  - `Container::registerServiceProvider()` calls `$provider->register($this)` immediately.
+  - `register()` only defines services (`set`, `share`, `alias`). Objects are built later, on the first `->get()`.
+- `includes/app.php:47-52`
+  - Adds the session aliases (`session.web`, `session`, `JSession` and so on).
+  - The application is then created from the container.
 
+### Phase 2: your plugin is booted
 
+- `PluginHelper::importPlugin('installer', ...)` (`libraries/src/Plugin/PluginHelper.php:163`)
+  - Calls `PluginHelper::import()` (line 220).
+  - That calls `Factory::getApplication()->bootPlugin($name, $type)` (line 233).
+- `libraries/src/Extension/ExtensionManagerTrait.php` – `loadExtension()` (line 113)
+  - Returns the cached extension if it is already in `ExtensionHelper::$extensions` (line 116).
+  - Creates a child container with `$this->getContainer()->createChild()` (line 121).
+    - Your plugin gets a child of the global container.
+    - This is why core services such as `DatabaseDriver` are available inside your provider.
+  - Dispatches `onBeforeExtensionBoot` (line 123).
+  - Loads your provider file with `require_once <plugin path>/services/provider.php` (lines 137-141).
+  - Calls `$provider->register($container)` (line 145) if the file returns a `ServiceProviderInterface`.
+    - Your provider runs `$container->set(PluginInterface::class, $container->lazy(...))`.
+    - The closure does not run yet, because it is lazy.
+  - Falls back to the legacy loader only if `PluginInterface` was not set (line 150). Yours is set, so this is skipped.
+  - Dispatches `onAfterExtensionBoot` (line 164).
+  - Resolves the plugin with `$container->get($type)` (line 177).
+    - This runs your closure.
+    - The closure does `new QWInstallerTab($config)`, then `setApplication($app)`.
+  - Calls `boot($container)` if the plugin implements `BootableExtensionInterface` (line 179).
+  - Caches the instance in `ExtensionHelper::$extensions` (line 184).
+- Back in `PluginHelper::import()`
+  - `registerListeners()` runs (line 253).
+  - Your event subscriptions are attached to the dispatcher from this point.
 
+### Files touched, in order
 
+- `includes/app.php`
+- `includes/framework.php`
+- `libraries/src/Factory.php`
+- `libraries/src/Service/Provider/*.php`
+- `libraries/vendor/joomla/di/src/ServiceProviderInterface.php`
+- `libraries/vendor/joomla/di/src/Container.php`
+- `libraries/src/Plugin/PluginHelper.php`
+- `libraries/src/Extension/ExtensionManagerTrait.php`
+- `plugins/installer/qwinstallertab/services/provider.php` (yours)
+- `plugins/installer/qwinstallertab/src/Extension/QWInstallerTab.php` (yours)
 
+### What this means for you
 
-
-
-
-
-
+- Inside `register(Container $container)` in your provider
+  - Use the `$container` you are given.
+  - It is the child container and already sees all core services.
+- Inside the plugin class
+  - Avoid `Factory::getContainer()`.
+  - Inject what you need from `provider.php`, for example `$plugin->setDatabase($container->get(DatabaseInterface::class))`.
+  - If you do call `Factory::getContainer()`, you get the global container, not your child. Core services still work.
 
 ---
 ---
@@ -229,6 +417,8 @@ $db = Factory::getContainer()->get(DatabaseInterface::class);
     - This week, we're going to talk about the topic of Dependency Injection in Object oriented code (specifically PHP). You don't need a fancy container to do it, it's actually quite simple to do manually!
   - [Dependency Injection & DI Containers - Full PHP 8 Tutorial - YouTube | Program With Gio](https://www.youtube.com/watch?v=igx3bIl1T_c)
     - In this video, we cover dependency injection in more detail. You will learn what problems dependency injection solves, what are dependency injection containers & so on.
+    - Dependency Injection (DI): In software engineering, dependency injection is a technique on which an onject receives other objects that it depeneds on, called dependencies.
+    - Dependency Injection (DI) Containers: Simply put, it is a class that has information about other classes.
   - [Dependency Injection Container With & Without Reflection API Autowiring - Full PHP 8 Tutorial - YouTube | Program With Gio](https://www.youtube.com/watch?v=78Vpg97rQwE)
     - In this video, we implement a basic PSR-11 DI container. You will learn how DI containers work behind the scenes, what is autowiring & how to implement reflection API based autowiring.
   - [What is Dependency Injection? | Articles - Fabien Potencier](https://fabien.potencier.org/what-is-dependency-injection.html)
@@ -288,3 +478,4 @@ $db = Factory::getContainer()->get(DatabaseInterface::class);
 - **Singleton**
   - [Why the Poor Old Singleton was Banned - Joomla Community Magazine™](https://magazine.joomla.org/issues/2014/july-2014/why-the-poor-old-singleton-was-banned)
 - **Setter**
+  - [What are getters and setters methods in PHP ? - GeeksforGeeks](https://www.geeksforgeeks.org/php/what-are-getters-and-setters-methods-in-php/)
