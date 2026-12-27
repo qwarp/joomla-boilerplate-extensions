@@ -2,3 +2,13 @@
 /localonly/
 /vendor/
 /.php_cs.cache
+/src/component/
+/src/file/
+/src/language/
+/src/library/
+/src/module/
+/src/package/
+#/src/plugin_content/
+/src/plugin_field/
+/src/plugin_system/
+/src/template/
