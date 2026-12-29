@@ -1,10 +1,34 @@
 # joomla-boilerplate-extensions
 Jooma 6 Native boilerplate extensions
 
+
+
+- https://github.com/ceford/cefjdemos-mod-demodata
+  - maybe I should rename my src folders. eg `mod_qwboilerplate`+`plg_content_qwboilerplate`
+  - an alternative layout for demos:
+- https://github.com/ceford/cefjdemos-plg-demodata
+- https://github.com/ceford/cefjdemos-com-jdm
+
+
 ### Extension Types
 
+- **Component**
+- **File**
+- **Language**
 - **Library**
   - A Joomla library is a reusable set of classes or functions that can be shared across multiple extensions. Libraries help in organizing and reusing code, making development more efficient and maintainable.
+  - https://extensions.joomla.org/category/core-enhancements/libraries/
+- **Module**
+- **Package** (not quite)(an install wrapper for extensions)
+- **Plugin** (of types: Field, Content, Installer, System and [more](https://github.com/joomla/joomla-cms/tree/6.2-dev/plugins))
+- **Template**
+
+
+### Ajax
+
+- why usee joomla ajax than native + stopre both bots of code here
+- https://github.com/joomla/joomla-cms/discussions/49073
+- Module, Plugin and Template have ajax via `com_ajax`. Components use ajax directly, so is implemented in the component.
 
 ### Useful Sites
 
@@ -38,3 +62,31 @@ Jooma 6 Native boilerplate extensions
     - Not official, but useful.
   - [Joomla 7: Road so far - Joomlaboratory](https://www.joomlaboratory.com/news/joomla-7-road-so-far)
     - Joomla 7.0 targets October 2027. See the release timeline, the 6.4 bridge upgrade path and the breaking changes already documented for extension developers.
+
+
+
+----
+
+
+
+### script.php
+- <https://manual.joomla.org/docs/building-extensions/install-update/installation/install-process/> - Has the DI `script.php` i have been using.
+- https://api.joomla.org/cms-6/classes/Joomla-CMS-Installer-InstallerScriptTrait.html
+- https://issues.joomla.org/tracker/joomla-cms/42896
+- https://github.com/joomla/joomla-cms/pull/42896
+- https://manual.joomla.org/docs/5.4/building-extensions/modules/module-development-tutorial/step6-script-file/
+  - `$type` is a string containing the type of installation: 'install', 'update' or 'uninstall'. (Or it may be 'discover-install', but that's outside the scope of what we're covering here).
+  - `$adapter`  is the instance of \Joomla\CMS\Installer\Adapter\ModuleAdapter (from libraries/src/Installer/Adapter/ModuleAdapter.php).
+     maybe add these to script.php
+
+
+
+
+
+  - has a DI based script file.
+  - `extends InstallerScript` is a separate choice. It only adds helpers such as version checks and doesn't affect the naming.
+  - Since Joomla 4.2, extension developers no longer need a specially named class. Your script file returns an object instead:
+
+---
+---
+---
