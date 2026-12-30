@@ -279,11 +279,85 @@ This is a plain web address, not a language key, and the placeholders still work
     - So all that is needed is an HTML page with the correct name in the correct place.
     - See [Administrator Help | Joomla User Documentation](https://guide.joomla.org/user-guide/help/help-administrator-help)
 
-#### Notes
+### The Help Button build chain for a componwnts options page
 
-- The link chain that happens after `Toolbar->help()`
-  - Writes a help button for a given option (opens a popup window). - [ToolbarHelper::help($ref, $com = false, $override = null, $component = null)"](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Toolbar/ToolbarHelper.php#L158-L181)
-  - Append a button to toolbar. - [Toolbar->appendButton($button, ...$args)](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Toolbar/Toolbar.php#L174-L209)
+#### Function Trace
+
+This starts following from `$this->addToolbar();` to the building of the view toolbar, but with attention to the help button.
+
+These steps are probably very similiar for other extension types but started from a different `HtmlView`.
+
+- [`$this->addToolbar();`](https://github.com/joomla/joomla-cms/blob/6.2.2/administrator/components/com_config/src/View/Component/HtmlView.php#L126)
+- [`Joomla\Component\Config\Administrator\View\Component\HtmlView->addToolbar()`](https://github.com/joomla/joomla-cms/blob/6.2.2/administrator/components/com_config/src/View/Component/HtmlView.php#L138-L179) - Add the page title and toolbar.
+  - `$toolbar    = $this->getDocument()->getToolbar();`
+    - `$toolbar` = [`Joomla\CMS\Toolbar\Toolbar`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Toolbar/Toolbar.php)
+  - `$helpUrl = $this->form->getData()->get('helpURL');`
+    - This is loading '`helpURL` field from the form `config.xml` after it has been loaded into a Registry object
+  - `$helpKey = (string) $this->form->getXml()->config->help['key'];`
+    - This gets key from `<help key="my-key">` directly from `config.xml`
+  - `$toolbar->help($helpKey, (bool) $helpUrl, null, $this->currentComponent);`
+    - [`Joomla\CMS\Toolbar\Toolbar->helpButton()`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Toolbar/CoreButtonsTrait.php#L108-L127) (`CoreButtonsTrait`)
+      - Explanation of the chain
+
+          ```php
+          // The chained function
+          return $this->helpButton('help', 'JTOOLBAR_HELP')
+              ->ref($ref)
+              ->useComponent($useComponent)
+              ->url($url)
+              ->component($component);
+
+          // This is the same as
+          $x = $this->helpButton('help', 'JTOOLBAR_HELP');  // $x becomes a `HelpButton` class, but $this->helpButton() is called in this class 'Toolbar'
+          $x->ref($ref);
+          $x->useComponent($useComponent);
+          $x->url($url);
+          $x->component($component);
+          return $x;
+
+          $x = $this->helpButton('help', 'JTOOLBAR_HELP');
+          // $this->helpButton() does not exist, so $this->__call() is used instead.
+          // $this is a Toolbar, so PHP uses Toolbar::__call()
+          // "return $button" ends up here: $x is now the HelpButton
+
+          $x->ref($ref);
+          // $x->ref()  does not exist, so $x->__call() is used instead.
+          // $x is a HelpButton, so PHP uses ToolbarButton::__call() (HelpButton  →  BasicButton  →  ToolbarButton)
+          ```
+
+      - The first part of the chain `helpButton('help', 'JTOOLBAR_HELP')`
+        - [`Joomla\CMS\Toolbar\Toolbar->__call()`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Toolbar/Toolbar.php#L472-L506) - Magic method proxy.
+          - `$button = $this->factory->createButton($this, $type);` - Creates a new toolbar button. [ContainerAwareToolbarFactory::createButton](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Toolbar/ContainerAwareToolbarFactory.php#L32-L75)
+          - `return $this->appendButton($button);` - Append a button to toolbar. [Toolar::appendButton()](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Toolbar/Toolbar.php#L174-L209)
+      - All others (ref, useComponent, url, component)
+        - [`Joomla\CMS\Toolbar\ToolbarButton->__call()`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Toolbar/ToolbarButton.php#L423-L470) - Magiix method to adapt option accessors.
+          - `return $this->setOption($fieldName, $args[0]);` - Set option value. [ToolbarButton::setOption()](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Toolbar/ToolbarButton.php#L328-L343)
+
+#### How the call resolves
+
+This follows the functions calls above and I might remove this section if it serves no purpose.
+
+1. `$this` is [`Joomla\Component\Modules\Administrator\View\Module\HtmlView`](https://github.com/joomla/joomla-cms/blob/6.2-dev/administrator/components/com_modules/src/View/Module/HtmlView.php). Its parent is the core [`Joomla\CMS\MVC\View\HtmlView`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/MVC/View/HtmlView.php), which in turn inherits from [`AbstractView`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/MVC/View/AbstractView.php).
+2. `->getDocument()`** comes from [`AbstractView`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/MVC/View/AbstractView.php).
+    - The declared return type is the base `Document`, and an `UnexpectedValueException` is thrown if none was set.
+    - On a normal HTML page, the actual object is [`Joomla\CMS\Document\HtmlDocument`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Document/HtmlDocument.php).
+3. `->getToolbar()`** is defined in [`HtmlDocument`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Document/HtmlDocument.php):
+
+    ```php
+    public function getToolbar(string $toolbar = 'toolbar', bool $create = true): ?Toolbar
+    ```
+
+    - With no arguments, the name is `'toolbar'`, the standard admin toolbar. The document keeps its toolbars in an array, and a missing one is requested from the DI container through [`ToolbarFactoryInterface`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Toolbar/ToolbarFactoryInterface.php).
+4. The factory behind that interface is [`Joomla\CMS\Toolbar\ContainerAwareToolbarFactory`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Toolbar/ContainerAwareToolbarFactory.php). The core service provider registers it as a shared service ([`class Toolbar implements ServiceProviderInterface`](https://raw.githubusercontent.com/joomla/joomla-cms/6.2-dev/libraries/src/Service/Provider/Toolbar.php)), and its `createToolbar()` method builds the `Toolbar`.
+
+    ```text
+    Modules HtmlView → HtmlDocument → ContainerAwareToolbarFactory → Toolbar
+    ```
+
+- **Things to know**
+  - **It's one shared object.** Later calls to `getToolbar()` on the same document return the same instance, so buttons added in different places land in the same toolbar.
+  - **Your IDE may complain.** `getDocument()` is typed as the base `Document`, while `getToolbar()` is on `HtmlDocument`, so static analysis can flag the method as undefined.
+    - **It replaces an older style.** `Toolbar::getInstance('toolbar')` was the usual way to get this toolbar in earlier code.
 
 ## Menus (Options Screen Help Button)
 
