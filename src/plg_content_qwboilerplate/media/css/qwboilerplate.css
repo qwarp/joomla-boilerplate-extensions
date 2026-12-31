@@ -1,0 +1,24 @@
+/**
+ * @package     plg_content_qwboilerplate
+ *
+ * Scoped to .plg-qwboilerplate classes so the template is not affected.
+ */
+
+.plg-qwboilerplate-box {
+  display: block;
+  padding: .75rem 1rem;
+  margin-block: 1rem;
+  border-inline-start: 4px solid var(--bs-primary, #0d6efd); /* RTL safe */
+  background: var(--bs-light, #f8f9fa);
+  color: #212529;
+}
+
+.plg-qwboilerplate-feedback {
+  padding-block-start: 1rem;
+  margin-block-start: 1.5rem;
+  border-block-start: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+.plg-qwboilerplate__question {
+  margin-inline-end: .5rem;
+}

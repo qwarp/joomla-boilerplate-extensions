@@ -1,0 +1,1 @@
+-- Starting version. Put later changes in new files such as 1.1.0.sql

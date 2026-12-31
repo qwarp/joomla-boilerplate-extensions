@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    PLUGIN MANIFEST
+    The file is named after the element (qwboilerplate.xml).
+
+    type="plugin"    What kind of extension this is.
+    group="content"  Loaded when Joomla works with content (articles and so on).
+    method="upgrade" Installing over an existing copy updates it in place.
+-->
+<extension type="plugin" group="content" method="upgrade">
+    <name>plg_content_qwboilerplate</name>
+    <author>Your Name</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>(C) 2026 Your Name</copyright>
+    <license>GNU General Public License version 2 or later</license>
+    <authorEmail>you@example.com</authorEmail>
+    <authorUrl>https://example.com</authorUrl>
+    <version>1.0.0</version>
+    <description>PLG_CONTENT_QWBOILERPLATE_XML_DESCRIPTION</description>
+
+    <!-- PSR-4 root namespace for everything in src/ -->
+    <namespace path="src">QuantumWarp\Plugin\Content\QWBoilerplate</namespace>
+
+    <scriptfile>script.php</scriptfile>
+
+    <!-- The plugin="..." attribute marks the entry point folder. -->
+    <files>
+        <folder plugin="qwboilerplate">services</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+        <folder>forms</folder>
+        <folder>sql</folder>
+        <folder>language</folder>
+    </files>
+
+    <!-- Public assets, copied to /media/plg_content_qwboilerplate -->
+    <media destination="plg_content_qwboilerplate" folder="media">
+        <filename>joomla.asset.json</filename>
+        <folder>css</folder>
+        <folder>js</folder>
+    </media>
+
+    <!--
+        DATABASE
+        install and uninstall run one file per database driver.
+        update/schemas runs files newer than the recorded version, named after
+        the version, for example sql/updates/mysql/1.1.0.sql
+    -->
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+            <file driver="postgresql" charset="utf8">sql/install.postgresql.utf8.sql</file>
+        </sql>
+    </install>
+    <uninstall>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+            <file driver="postgresql" charset="utf8">sql/uninstall.postgresql.utf8.sql</file>
+        </sql>
+    </uninstall>
+    <update>
+        <schemas>
+            <schemapath type="mysql">sql/updates/mysql</schemapath>
+            <schemapath type="postgresql">sql/updates/postgresql</schemapath>
+        </schemas>
+    </update>
+
+    <!--
+    <updateservers>
+        <server type="extension" name="QWBoilerplate Plugin Updates">https://example.com/updates/plg_content_qwboilerplate.xml</server>
+    </updateservers>
+    -->
+
+    <!-- PLUGIN SETTINGS, read in PHP with $this->params->get('name') -->
+    <config>
+        <fields name="params" addfieldprefix="QuantumWarp\Plugin\Content\QWBoilerplate\Field">
+            <fieldset name="basic">
+                <field
+                    name="show_readingtime"
+                    type="radio"
+                    label="PLG_CONTENT_QWBOILERPLATE_FIELD_READINGTIME_LABEL"
+                    layout="joomla.form.field.radio.switcher"
+                    default="1"
+                    filter="integer"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="words_per_minute"
+                    type="number"
+                    label="PLG_CONTENT_QWBOILERPLATE_FIELD_WPM_LABEL"
+                    default="220"
+                    min="50"
+                    max="1000"
+                    filter="integer"
+                    showon="show_readingtime:1"
+                />
+                <field
+                    name="show_feedback"
+                    type="radio"
+                    label="PLG_CONTENT_QWBOILERPLATE_FIELD_FEEDBACK_LABEL"
+                    layout="joomla.form.field.radio.switcher"
+                    default="1"
+                    filter="integer"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="who_can_vote"
+                    type="list"
+                    label="PLG_CONTENT_QWBOILERPLATE_FIELD_WHO_LABEL"
+                    default="everyone"
+                    validate="options"
+                    showon="show_feedback:1"
+                >
+                    <option value="everyone">PLG_CONTENT_QWBOILERPLATE_WHO_EVERYONE</option>
+                    <option value="registered">PLG_CONTENT_QWBOILERPLATE_WHO_REGISTERED</option>
+                </field>
+                <field
+                    name="show_counts"
+                    type="radio"
+                    label="PLG_CONTENT_QWBOILERPLATE_FIELD_COUNTS_LABEL"
+                    layout="joomla.form.field.radio.switcher"
+                    default="1"
+                    filter="integer"
+                    showon="show_feedback:1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <!-- Empty means all categories. Subcategories are not included automatically. -->
+                <field
+                    name="catid"
+                    type="category"
+                    extension="com_content"
+                    label="PLG_CONTENT_QWBOILERPLATE_FIELD_CATEGORIES_LABEL"
+                    multiple="true"
+                    layout="joomla.form.field.list-fancy-select"
+                    filter="intarray"
+                />
+                <field
+                    name="shortcode"
+                    type="radio"
+                    label="PLG_CONTENT_QWBOILERPLATE_FIELD_SHORTCODE_LABEL"
+                    description="PLG_CONTENT_QWBOILERPLATE_FIELD_SHORTCODE_DESC"
+                    layout="joomla.form.field.radio.switcher"
+                    default="1"
+                    filter="integer"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <!-- Our own field type: src/Field/TotalsField.php (display only). -->
+                <field
+                    name="totals"
+                    type="totals"
+                    label="PLG_CONTENT_QWBOILERPLATE_FIELD_TOTALS_LABEL"
+                />
+            </fieldset>
+        </fields>
+    </config>
+</extension>

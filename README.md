@@ -9,6 +9,40 @@ Jooma 6 Native boilerplate extensions
 - https://github.com/ceford/cefjdemos-plg-demodata
 - https://github.com/ceford/cefjdemos-com-jdm
 
+## Questions / notes
+
+- Plugins run on dispatcher events
+- XML Description
+  - `PLG_CONTENT_QWBOILERPLATE_XML_DESCRIPTION` from `plg_content_qwboilerplate.sys.ini` will be displayed in the installer after an installation or update of your extension.
+  - `PLG_CONTENT_QWBOILERPLATE_XML_DESCRIPTION` from `plg_content_qwboilerplate.ini` ...not sue what this does.
+- `changelog.xml` and `updates.xml` are not part of the extension, but are used for the update server. These are left here for now. i might move them. but they are not copied
+- `use` statements should always be in alphabeticaly order
+
+## Minimum Specs
+
+- PHP 8.4.0
+- Joomla 6.0.0
+
+### Features
+
+- Fully native Joomla 6 paradigm extensions.
+- Everything is namespaced.
+- DI is implmented, both in the main class and the `script.php` file.
+- Ajax code (Component, Module, Plugin, Template).
+- `changelog.xml` populated with examples.
+- `update.xml` populated with some prior versions.
+- Joomla Toolbar Help buttons implemented for all extension options pages.
+- A uniform naming conventions for things like class names and namespace prefixes.
+- Each plugin has a `README.md` explaining the features of the extensions.
+- All of the code is annotated and has DocBlocks where needed.
+- Correct names for all files
+
+### documentation
+
+- [Dependency Injection](docs/dependency-injection.md)
+- [Joomla Toolbar Help Button](docs/joomla-toolbar-help-button.md)
+- [Namespacing](docs/namespacing.md)
+- [PHP: Abstract Classes, Interfaces and Traits](docs/php-abstract-interface-trait.md)
 
 ### Extension Types
 
@@ -87,6 +121,34 @@ Jooma 6 Native boilerplate extensions
   - `extends InstallerScript` is a separate choice. It only adds helpers such as version checks and doesn't affect the naming.
   - Since Joomla 4.2, extension developers no longer need a specially named class. Your script file returns an object instead:
 
----
----
----
+### Joomla Message Types
+
+| Type | Appearance | Use for |
+|---|---|---|
+| `'message'` | Green, "Message" | Success |
+| `'notice'` | Blue, "Notice" | Something worth noting |
+| `'info'` | Blue, "Info" | Neutral information (the default in Joomla 4+) |
+| `'warning'` | Yellow/orange, "Warning" | Possible problems |
+| `'error'` | Red, "Error" | Failures |
+
+### Renaming an extension
+
+Case-Sensitive
+
+```text
+plg_content_boilerplate --> plg_content_qwboilerplate
+PLG_CONTENT_BOILERPLATE --> PLG_CONTENT_QWBOILERPLATE
+Boilerplate             --> QWBoilerplate
+
+plg_boilerplate         --> plg_qwboilerplate
+plgboilerplate          --> plgqwboilerplate
+plg-boilerplate         --> plg-qwboilerplate
+{boilerplate            --> {qwboilerplate
+
+// This searches for `boilerplate`, but does not match when `qwboilerplate`
+(?<!qw)boilerplate      --> qwboilerplate
+
+Acme                    --> QuantumWarp
+```
+
+The above does not address the copyroght block etc..

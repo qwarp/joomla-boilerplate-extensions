@@ -1,0 +1,23 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "plg_content_qwboilerplate",
+  "version": "1.0.0",
+  "description": "Web assets of plg_content_qwboilerplate.",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "plg_content_qwboilerplate.site",
+      "type": "style",
+      "uri": "plg_content_qwboilerplate/qwboilerplate.css"
+    },
+    {
+      "name": "plg_content_qwboilerplate.site",
+      "type": "script",
+      "uri": "plg_content_qwboilerplate/qwboilerplate.js",
+      "dependencies": ["core"],
+      "attributes": {
+        "type": "module"
+      }
+    }
+  ]
+}

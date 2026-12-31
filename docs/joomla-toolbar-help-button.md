@@ -37,7 +37,7 @@ For your own module, set only `url` and put the full address in the language str
 
 ## Other Pattern Substitutions
 
-There are nine, and they all work in your own `url` address. `createUrl()` fills them in as its final step, whichever address is being used.
+There are nine, and they all work in your own `url` address. [`createUrl()`](https://github.com/joomla/joomla-cms/blob/6.2.2/libraries/src/Help/Help.php#L29-L155) fills them in as its final step, whichever address is being used.
 
 | Placeholder | Filled with | Example |
 | --- | --- | --- |
@@ -279,7 +279,7 @@ This is a plain web address, not a language key, and the placeholders still work
     - So all that is needed is an HTML page with the correct name in the correct place.
     - See [Administrator Help | Joomla User Documentation](https://guide.joomla.org/user-guide/help/help-administrator-help)
 
-### The Help Button build chain for a componwnts options page
+### The Help Button build chain for a components options page (`com_config`)
 
 #### Function Trace
 
