@@ -8,7 +8,6 @@
 
 namespace QuantumWarp\Plugin\Content\QWBoilerplate\Extension;
 
-use QuantumWarp\Plugin\Content\QWBoilerplate\Helper\FeedbackHelper;
 use Joomla\CMS\Event\Content\AfterDisplayEvent;
 use Joomla\CMS\Event\Content\AfterTitleEvent;
 use Joomla\CMS\Event\Content\BeforeDisplayEvent;
@@ -29,6 +28,7 @@ use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
+use QuantumWarp\Plugin\Content\QWBoilerplate\Helper\FeedbackHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;

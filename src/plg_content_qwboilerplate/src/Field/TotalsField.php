@@ -8,9 +8,9 @@
 
 namespace QuantumWarp\Plugin\Content\QWBoilerplate\Field;
 
-use QuantumWarp\Plugin\Content\QWBoilerplate\Helper\FeedbackHelper;
 use Joomla\CMS\Form\FormField;
 use Joomla\CMS\Language\Text;
+use QuantumWarp\Plugin\Content\QWBoilerplate\Helper\FeedbackHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
